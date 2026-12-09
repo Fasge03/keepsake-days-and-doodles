@@ -17,7 +17,7 @@ export default defineConfig({
   },
   vite: {
     server: {
-      allowedHosts: true,
+      allowedHosts: [".vercel.run", "sb-1xa3v07lr8rn.vercel.run"],
     },
   },
 });
