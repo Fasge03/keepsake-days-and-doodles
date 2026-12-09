@@ -17,7 +17,7 @@ export default defineConfig({
   },
   vite: {
     server: {
-      allowedhosts: true,
+      allowedHosts: true,
     },
   },
 });
