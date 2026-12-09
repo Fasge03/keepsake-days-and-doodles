@@ -2,6 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "motion/react";
 import { useState } from "react";
 import { House, NotebookPen, Heart, Plane, CalendarDays } from "lucide-react";
+import { FrameSprig } from "./FrameSprig";
 
 const tabs = [
   { to: "/", label: "Home", icon: House },
@@ -21,7 +22,10 @@ export function TopNav() {
       transition={{ type: "spring", stiffness: 260, damping: 24 }}
       className="fixed left-1/2 top-5 z-50 -translate-x-1/2"
     >
-      <ul className="flex items-center gap-1 rounded-full border bg-card p-1.5 shadow-nav">
+      <FrameSprig variant="rise" className="pointer-events-none absolute -left-7 -top-9 z-10 h-14 w-12 origin-bottom-right animate-sway" />
+      <FrameSprig variant="trail" className="pointer-events-none absolute -bottom-10 -right-8 z-10 h-12 w-14 origin-top-left animate-sway [animation-delay:-2.5s]" />
+      <div className="wood-frame rounded-2xl p-2">
+      <ul className="wood-inset flex items-center gap-1 rounded-lg bg-card p-1.5">
         {tabs.map((t) => {
           const active = t.to === "/" ? path === "/" : path.startsWith(t.to);
           const open = hover === t.to;
@@ -31,13 +35,13 @@ export function TopNav() {
               <Link
                 to={t.to}
                 aria-label={t.label}
-                className="relative flex h-11 items-center rounded-full px-3.5 text-muted-foreground transition-colors hover:text-foreground data-[active=true]:text-primary-foreground"
+                className="relative flex h-11 items-center rounded-md px-3.5 text-muted-foreground transition-colors hover:text-foreground data-[active=true]:text-primary-foreground"
                 data-active={active}
               >
                 {active && (
                   <motion.span
                     layoutId="nav-pill"
-                    className="absolute inset-0 rounded-full bg-primary"
+                    className="absolute inset-0 rounded-md bg-primary"
                     transition={{ type: "spring", stiffness: 380, damping: 30 }}
                   />
                 )}
@@ -60,6 +64,7 @@ export function TopNav() {
           );
         })}
       </ul>
+      </div>
     </motion.nav>
   );
 }

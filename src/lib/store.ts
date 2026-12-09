@@ -48,6 +48,8 @@ export function fileToDataUrl(file: File, max = 900): Promise<string> {
 
 export type CalEvent = { id: string; date: string; title: string; time?: string };
 
+export type Trip = { id: string; title: string; text: string; images: string[]; created: number };
+
 export function dateKey(d: Date) {
   const m = String(d.getMonth() + 1).padStart(2, "0");
   const day = String(d.getDate()).padStart(2, "0");

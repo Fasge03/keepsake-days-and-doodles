@@ -3,15 +3,13 @@ import { motion, AnimatePresence } from "motion/react";
 import { useRef, useState } from "react";
 import { Plus, X, ImagePlus, ChevronLeft, ChevronRight, Trash2 } from "lucide-react";
 import { PageIn } from "../components/TopNav";
-import { useStored, uid, fileToDataUrl } from "../lib/store";
+import { useStored, uid, fileToDataUrl, type Trip } from "../lib/store";
 import { pageHead } from "../lib/head";
 
 export const Route = createFileRoute("/trips")({
   head: () => pageHead("Trips", "Our trips and experiences together."),
   component: TripsPage,
 });
-
-type Trip = { id: string; title: string; text: string; images: string[]; created: number };
 
 function TripsPage() {
   const [trips, setTrips] = useStored<Trip[]>("trips", []);
