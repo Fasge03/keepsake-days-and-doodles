@@ -30,8 +30,8 @@ export function TopNav() {
     >
       <FrameSprig variant="rise" className="pointer-events-none absolute -left-7 -top-9 z-10 h-14 w-12 origin-bottom-right animate-sway" />
       <FrameSprig variant="trail" className="pointer-events-none absolute -bottom-10 -right-8 z-10 h-12 w-14 origin-top-left animate-sway [animation-delay:-2.5s]" />
-      <div className="wood-frame rounded-2xl p-2.5">
-        <ul className="wood-inset flex items-center gap-1 rounded-lg bg-card p-1.5">
+      <div className="wood-frame rounded-[22px] p-2.5">
+        <ul className="wood-inset flex items-center gap-1 rounded-[16px] bg-card/95 p-1.5">
           {tabs.map((t) => {
             const active = t.to === "/" ? path === "/" : path.startsWith(t.to);
             const open = hover === t.to;
@@ -41,13 +41,13 @@ export function TopNav() {
                   to={t.to}
                   aria-label={t.label}
                   onFocus={() => setHover(t.to)} onBlur={() => setHover(null)}
-                  className="relative flex h-12 items-center rounded-lg p-1 text-muted-foreground transition-colors hover:text-foreground data-[active=true]:text-primary-foreground"
+                  className="relative flex h-12 items-center rounded-xl p-1 text-muted-foreground transition-colors hover:text-foreground data-[active=true]:text-primary-foreground"
                   data-active={active}
                 >
                   {active && (
                     <motion.span
                       layoutId="nav-pill"
-                      className="absolute inset-0 rounded-lg bg-primary"
+                      className="absolute inset-0 rounded-xl bg-primary shadow-[0_4px_10px_oklch(0.5_0.16_8_/_0.22)]"
                       transition={{ type: "spring", stiffness: 380, damping: 30 }}
                     />
                   )}
@@ -57,7 +57,7 @@ export function TopNav() {
                     width={40}
                     height={40}
                     whileHover={{ rotate: -4, scale: 1.06 }}
-                    className="relative h-10 w-10 shrink-0 rounded-md shadow-sm"
+                    className="relative h-10 w-10 shrink-0 rounded-xl border border-primary/15 bg-[#fffaf7] object-cover shadow-[0_3px_7px_oklch(0.35_0.08_8_/_0.18)]"
                   />
                   <AnimatePresence initial={false}>
                     {open && (

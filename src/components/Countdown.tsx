@@ -1,14 +1,15 @@
-import { Button } from "./ui/button";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Pencil, X } from "lucide-react";
 import { useStored, parseLocal, toLocalInput, diffParts } from "../lib/store";
+import { Button } from "./ui/button";
 import { WoodBox } from "./WoodBox";
 
 type Target = { at: string; label: string };
+type CountdownProps = { storageKey?: string; fixedLabel?: string };
 
-export function Countdown() {
-  const [target, setTarget, ready] = useStored<Target | null>("countdown-target", null);
+export function Countdown({ storageKey = "countdown-target", fixedLabel }: CountdownProps) {
+  const [target, setTarget, ready] = useStored<Target | null>(storageKey, null);
   const [now, setNow] = useState<Date | null>(null);
   const [editing, setEditing] = useState(false);
 
@@ -31,8 +32,7 @@ export function Countdown() {
         [t.seconds, "s"],
       ] as const)
     : [];
-  const firstNonZero = parts.findIndex(([v]) => v > 0);
-  const shown = firstNonZero === -1 ? parts.slice(-1) : parts.slice(Math.min(firstNonZero, 2));
+  const displayLabel = fixedLabel ?? target?.label ?? "T";
 
   return (
     <div className="mx-auto mb-8 w-full max-w-xl">
@@ -44,11 +44,11 @@ export function Countdown() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              onSubmit={(e) => {
-                e.preventDefault();
-                const f = new FormData(e.currentTarget);
-                const at = String(f.get("at") ?? "");
-                const label = String(f.get("label") ?? "").trim();
+              onSubmit={(event) => {
+                event.preventDefault();
+                const form = new FormData(event.currentTarget);
+                const at = String(form.get("at") ?? "");
+                const label = fixedLabel ?? String(form.get("label") ?? "").trim();
                 if (!at || !label) return;
                 setTarget({ at: at.length === 16 ? `${at}:00` : at, label });
                 setEditing(false);
@@ -57,15 +57,40 @@ export function Countdown() {
             >
               <p className="text-sm font-medium text-muted-foreground">Visszaszámláló beállítása</p>
               <div className="flex flex-col gap-2 sm:flex-row">
-                <label className="sr-only" htmlFor="cd-label">Mire várunk?</label>
-                <input id="cd-label" name="label" required defaultValue={target?.label ?? ""} placeholder="Mire várunk? (pl. T)" className="min-w-0 flex-1 rounded-lg border bg-background px-3 py-2 text-sm" />
-                <label className="sr-only" htmlFor="cd-at">Időpont</label>
-                <input id="cd-at" name="at" type="datetime-local" step={1} required defaultValue={toLocalInput(target?.at)} className="rounded-lg border bg-background px-2 py-2 text-sm tabular-nums" />
+                {!fixedLabel && (
+                  <label className="sr-only" htmlFor={`${storageKey}-label`}>
+                    Mire várunk?
+                  </label>
+                )}
+                {!fixedLabel && (
+                  <input
+                    id={`${storageKey}-label`}
+                    name="label"
+                    required
+                    defaultValue={target?.label ?? ""}
+                    placeholder="Mire várunk?"
+                    className="min-w-0 flex-1 rounded-xl border border-primary/20 bg-background px-3 py-2 text-sm outline-hidden focus:ring-2 focus:ring-ring"
+                  />
+                )}
+                <label className="sr-only" htmlFor={`${storageKey}-at`}>
+                  Dátum és idő, óra, perc, másodperc
+                </label>
+                <input
+                  id={`${storageKey}-at`}
+                  name="at"
+                  type="datetime-local"
+                  step={1}
+                  required
+                  defaultValue={toLocalInput(target?.at)}
+                  className="min-w-0 flex-1 rounded-xl border border-primary/20 bg-background px-3 py-2 text-sm tabular-nums outline-hidden focus:ring-2 focus:ring-ring"
+                />
               </div>
               <div className="flex gap-2">
-                <Button type="submit" className="flex-1 rounded-lg bg-primary py-2 text-sm font-medium text-primary-foreground">Mentés</Button>
+                <Button type="submit" className="flex-1 rounded-xl bg-primary py-2 text-sm font-medium text-primary-foreground">
+                  Mentés
+                </Button>
                 {target && (
-                  <Button type="button" onClick={() => setEditing(false)} aria-label="Mégse" className="rounded-lg border px-3 text-muted-foreground">
+                  <Button type="button" onClick={() => setEditing(false)} aria-label="Mégse" className="rounded-xl border px-3 text-muted-foreground">
                     <X className="h-4 w-4" />
                   </Button>
                 )}
@@ -74,19 +99,20 @@ export function Countdown() {
           ) : (
             <motion.div key="view" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex flex-col items-center gap-1 px-6 py-5 text-center">
               {t?.done ? (
-                <p className="text-3xl font-semibold text-primary">Itt van: {target?.label}</p>
+                <p className="text-3xl font-semibold text-primary">Itt van: {displayLabel}</p>
               ) : (
-                <p className="text-balance text-2xl font-semibold tabular-nums tracking-tight text-foreground md:text-3xl">
-                  ({parts.map(([v, u]) => `${v}${u}`).join(" ")}){" "}
-                  <span className="font-normal text-muted-foreground">múlva</span>{" "}
-                  <span className="font-hand text-4xl font-bold text-primary">{target?.label}</span>
-                </p>
+                <>
+                  <p className="text-balance text-2xl font-semibold tabular-nums tracking-tight text-foreground md:text-3xl">
+                    ({parts.map(([value, unit]) => `${value}${unit}`).join(" ")})
+                  </p>
+                  <p className="font-hand text-3xl font-bold text-primary">Múlva {displayLabel}</p>
+                </>
               )}
               <Button
                 type="button"
                 onClick={() => setEditing(true)}
-                aria-label="Visszaszámláló szerkesztése"
-                className="absolute bottom-2 right-2 rounded-full p-1.5 text-muted-foreground opacity-30 transition hover:bg-secondary hover:opacity-100"
+                aria-label="Visszaszámláló beállításai"
+                className="absolute bottom-2 right-2 rounded-full p-1.5 text-muted-foreground opacity-25 transition hover:bg-secondary hover:opacity-100 focus-visible:opacity-100"
               >
                 <Pencil className="h-3.5 w-3.5" />
               </Button>

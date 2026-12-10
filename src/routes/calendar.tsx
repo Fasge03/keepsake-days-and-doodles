@@ -55,7 +55,9 @@ function CalendarPage() {
   return (
     <PageIn className="bg-cal">
       <div className="mx-auto max-w-4xl">
-        <Countdown />
+        <div className="flex justify-center">
+          <Countdown storageKey="calendar-countdown" fixedLabel="T" />
+        </div>
         <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.h1

@@ -5,7 +5,7 @@ import { PageIn } from '@/components/TopNav';
 import { Polaroid } from '@/components/Polaroid';
 import { Button } from '@/components/ui/button';
 import { WoodBox } from '@/components/WoodBox';
-import { uid, fileToDataUrl, dateKey } from '@/lib/store';
+import { uid, fileToDataUrl, dateKey, useStored } from '@/lib/store';
 import { blankPage, savePage, historyDays, type NotePage, type Notebook } from '@/lib/notebook';
 import { pageHead } from '@/lib/head';
 export const Route = createFileRoute('/notes')({ head: () => pageHead('NotesforU', 'Napi fehér lap íráshoz, rajzhoz és fotókhoz, megőrzött előzményekkel.'), component: NotesPage });
@@ -14,8 +14,7 @@ const W = 820, H = 1100;
 const inks = [ { name: 'Grafit', token: '--ink-charcoal' }, { name: 'Rózsaszín', token: '--ink-rose' }, { name: 'Kék', token: '--ink-blue' }, { name: 'Zöld', token: '--ink-green' } ];
 function NotesPage() {
   const [today, setToday] = useState('');
-  const [book, setBook] = useState<Notebook>({});
-  const [ready, setReady] = useState(false);
+  const [book, setBook, ready] = useStored<Notebook>('notes-notebook', {});
   const [selected, setSelected] = useState<string | null>(null);
   const [history, setHistory] = useState(false);
   const [mode, setMode] = useState<Mode>('write');
@@ -35,21 +34,32 @@ function NotesPage() {
   const page = book[date] ?? blankPage();
   const readOnly = selected !== null;
   useEffect(() => {
-    const day = dateKey(new Date());
-    setToday(day);
-    try {
-      const stored = localStorage.getItem('notes-notebook');
-      if (stored) setBook(JSON.parse(stored) as Notebook);
-      else {
-        const legacy: NotePage = { text: JSON.parse(localStorage.getItem('notes-text') ?? '""') as string, drawing: JSON.parse(localStorage.getItem('notes-drawing') ?? '""') as string, photos: JSON.parse(localStorage.getItem('notes-photos') ?? '[]') as NotePage['photos'] };
-        setBook(savePage({}, day, legacy));
-      }
-    } catch { /* Keep a usable blank page when old data is unavailable. */ }
-    setReady(true);
-    const timer = setInterval(() => { const next = dateKey(new Date()); setToday(current => { if (current !== next) { setSelected(null); setUndo([]); } return next; }); }, 1000);
+    setToday(dateKey(new Date()));
+    const timer = setInterval(() => {
+      const next = dateKey(new Date());
+      setToday((current) => {
+        if (current !== next) {
+          setSelected(null);
+          setUndo([]);
+        }
+        return next;
+      });
+    }, 1000);
     return () => clearInterval(timer);
   }, []);
-  useEffect(() => { if (ready) { try { localStorage.setItem('notes-notebook', JSON.stringify(book)); } catch { /* Existing browser storage may be full. */ } } }, [book, ready]);
+  useEffect(() => {
+    if (!ready || Object.keys(book).length > 0) return;
+    try {
+      const legacy: NotePage = {
+        text: JSON.parse(localStorage.getItem('notes-text') ?? '""') as string,
+        drawing: JSON.parse(localStorage.getItem('notes-drawing') ?? '""') as string,
+        photos: JSON.parse(localStorage.getItem('notes-photos') ?? '[]') as NotePage['photos'],
+      };
+      if (legacy.text || legacy.drawing || legacy.photos.length) setBook(savePage({}, today, legacy));
+    } catch {
+      return;
+    }
+  }, [book, ready, setBook, today]);
   const commit = (next: NotePage) => { if (!ready || readOnly) return; setUndo(stack => [...stack.slice(-39), page]); setBook(current => savePage(current, today, next)); };
   useEffect(() => {
     const canvas = canvasRef.current; const ctx = canvas?.getContext('2d'); if (!ctx) return;

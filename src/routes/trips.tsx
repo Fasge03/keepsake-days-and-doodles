@@ -31,7 +31,7 @@ function TripsPage() {
 
           </div>
           <Button onClick={() => setOpen(true)} className="flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-medium text-primary-foreground shadow-nav">
-            <Plus className="h-4 w-4" /> Esemény
+            <Plus className="h-4 w-4" /> + Esemény
           </Button>
         </div>
 

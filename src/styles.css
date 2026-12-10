@@ -80,23 +80,23 @@
 
 :root {
   --radius: 0.875rem;
-  --wood: oklch(0.78 0.085 4); --wood-dark: oklch(0.62 0.1 4); --wood-light: oklch(0.91 0.045 4);
-  --nail: oklch(0.72 0.02 4); --leaf: oklch(0.58 0.1 145); --leaf-edge: oklch(0.43 0.08 145);
-  --blossom: oklch(0.8 0.11 4); --blossom-edge: oklch(0.6 0.12 4); --flower-center: oklch(0.85 0.12 85);
-  --postit: oklch(0.93 0.12 98); --postit-dark: oklch(0.84 0.13 92); --postit-ink: oklch(0.3 0.02 70);
-  --postit-fold: oklch(0.97 0.08 100); --frame-shadow: oklch(0.42 0.07 4 / 0.25);
-  --globe-pin: oklch(0.65 0.2 4); --globe-atmosphere: oklch(0.75 0.08 230); --globe-clear: oklch(1 0 0 / 0);
-  --ink-charcoal: oklch(0.25 0.02 260); --ink-rose: oklch(0.58 0.19 4); --ink-blue: oklch(0.5 0.14 240); --ink-green: oklch(0.48 0.12 150);
+  --wood: oklch(0.78 0.14 8); --wood-dark: oklch(0.61 0.19 8); --wood-light: oklch(0.95 0.055 8);
+  --nail: oklch(0.82 0.06 8); --leaf: oklch(0.58 0.1 145); --leaf-edge: oklch(0.43 0.08 145);
+  --blossom: oklch(0.82 0.17 8); --blossom-edge: oklch(0.64 0.2 8); --flower-center: oklch(0.88 0.15 85);
+  --postit: oklch(0.94 0.14 98); --postit-dark: oklch(0.85 0.15 92); --postit-ink: oklch(0.3 0.02 70);
+  --postit-fold: oklch(0.98 0.1 100); --frame-shadow: oklch(0.42 0.12 8 / 0.25);
+  --globe-pin: oklch(0.65 0.2 8); --globe-atmosphere: oklch(0.75 0.08 230); --globe-clear: oklch(1 0 0 / 0);
+  --ink-charcoal: oklch(0.25 0.02 260); --ink-rose: oklch(0.58 0.19 8); --ink-blue: oklch(0.5 0.14 240); --ink-green: oklch(0.48 0.12 150);
   --paper: oklch(0.995 0.002 90);
-  --today: oklch(0.7 0.14 4);
+  --today: oklch(0.68 0.18 8);
   --today-foreground: oklch(0.99 0 0);
   --shadow-nav: 0 8px 30px -8px oklch(0.2 0.02 260 / 0.18), 0 1px 2px oklch(0.2 0.02 260 / 0.06);
   --shadow-soft: 0 20px 50px -20px oklch(0.2 0.02 260 / 0.25);
-  --bg-home: radial-gradient(ellipse at 20% 0%, oklch(0.93 0.05 250), transparent 60%), radial-gradient(ellipse at 90% 100%, oklch(0.94 0.05 20), transparent 55%), oklch(0.98 0.005 250);
-  --bg-notes: linear-gradient(180deg, oklch(0.97 0.025 4), oklch(0.94 0.035 4));
-  --bg-fav: radial-gradient(ellipse at 10% 10%, oklch(0.93 0.06 10), transparent 60%), radial-gradient(ellipse at 90% 80%, oklch(0.94 0.05 340), transparent 55%), oklch(0.98 0.01 10);
-  --bg-trips: linear-gradient(180deg, oklch(0.9 0.06 230), oklch(0.97 0.02 210) 60%, oklch(0.96 0.03 80));
-  --bg-cal: linear-gradient(180deg, oklch(0.96 0.035 4), oklch(0.99 0.005 4));
+  --bg-home: radial-gradient(ellipse at 18% 0%, oklch(0.98 0.035 8), transparent 58%), radial-gradient(ellipse at 90% 100%, oklch(0.96 0.06 350), transparent 55%), oklch(0.985 0.012 8);
+  --bg-notes: linear-gradient(180deg, oklch(0.98 0.035 8), oklch(0.95 0.05 8));
+  --bg-fav: radial-gradient(ellipse at 10% 10%, oklch(0.96 0.07 8), transparent 60%), radial-gradient(ellipse at 90% 80%, oklch(0.95 0.06 350), transparent 55%), oklch(0.985 0.015 8);
+  --bg-trips: linear-gradient(180deg, oklch(0.94 0.05 8), oklch(0.985 0.02 8) 60%, oklch(0.97 0.04 350));
+  --bg-cal: linear-gradient(180deg, oklch(0.975 0.05 8), oklch(0.995 0.012 8));
   --background: oklch(1 0 0);
   --foreground: oklch(0.18 0.01 260);
   --card: oklch(1 0 0);
@@ -188,28 +188,21 @@
 @layer base { body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; } }
 
 @utility wood-frame {
-  background:
-    radial-gradient(circle at 7px 7px, var(--nail) 0 1.6px, var(--frame-shadow) 2.2px, transparent 2.8px),
-    radial-gradient(circle at calc(100% - 7px) 7px, var(--nail) 0 1.6px, var(--frame-shadow) 2.2px, transparent 2.8px),
-    radial-gradient(circle at 7px calc(100% - 7px), var(--nail) 0 1.6px, var(--frame-shadow) 2.2px, transparent 2.8px),
-    radial-gradient(circle at calc(100% - 7px) calc(100% - 7px), var(--nail) 0 1.6px, var(--frame-shadow) 2.2px, transparent 2.8px),
-    repeating-linear-gradient(92deg, var(--frame-shadow) 0 1px, transparent 1px 7px, var(--wood-light) 7px 9px, transparent 9px 16px),
-    repeating-linear-gradient(88deg, transparent 0 22px, var(--frame-shadow) 22px 24px, transparent 24px 41px),
-    linear-gradient(180deg, var(--wood-light), var(--wood) 45%, var(--wood-dark));
-  box-shadow:
-    inset 0 1px 0 var(--wood-light),
-    inset 0 -2px 0 var(--frame-shadow),
-    0 10px 28px -10px var(--frame-shadow);
+  background: linear-gradient(145deg, var(--wood-light), var(--wood) 48%, var(--wood-dark));
+  border: 1px solid var(--wood-dark);
+  box-shadow: inset 0 1px 0 var(--wood-light), inset 0 -2px 0 var(--frame-shadow), 0 12px 28px -10px var(--frame-shadow);
 }
 @utility wood-inset {
-  box-shadow: inset 0 2px 4px var(--frame-shadow), 0 1px 0 var(--wood-light);
+  border: 1px solid oklch(0.98 0.02 8 / 0.8);
+  box-shadow: inset 0 2px 5px var(--frame-shadow), 0 1px 0 var(--wood-light);
 }
 @layer components {
   .postit {
     position: relative;
+    overflow: hidden;
     background: linear-gradient(170deg, var(--postit) 70%, var(--postit-dark));
     color: var(--postit-ink);
-    border-bottom-right-radius: 28px 10px;
+    border-radius: 3px 3px 22px 3px;
     box-shadow: 0 1px 1px oklch(0.3 0.04 60 / 0.15), 4px 10px 18px -8px oklch(0.3 0.04 60 / 0.45);
   }
   .postit::after {
@@ -219,9 +212,11 @@
     bottom: 0;
     width: 34px;
     height: 34px;
-    background: linear-gradient(315deg, transparent 50%, var(--postit-fold) 50%, var(--postit-dark) 100%);
-    border-top-left-radius: 8px;
+    background: linear-gradient(135deg, transparent 0 47%, var(--postit-fold) 48% 68%, var(--postit-dark) 69%);
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
     box-shadow: -3px -3px 6px -2px oklch(0.3 0.04 60 / 0.25);
+    pointer-events: none;
+    z-index: 2;
   }
   .postit::before {
     content: "";
@@ -233,6 +228,10 @@
     transform: rotate(4deg) skewX(20deg);
     box-shadow: 8px 10px 12px oklch(0.3 0.04 60 / 0.35);
     z-index: -1;
+  }
+  .postit textarea {
+    position: relative;
+    z-index: 1;
   }
 }
 @keyframes sway {
