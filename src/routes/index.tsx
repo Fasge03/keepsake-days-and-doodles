@@ -1,6 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { CalendarDays, ChevronRight } from "lucide-react";
+import { TogetherCounter } from "../components/TogetherCounter";
+import { PostIt } from "../components/PostIt";
+import { WoodBox } from "../components/WoodBox";
 import { PageIn } from "../components/TopNav";
 import { useStored, dateKey, type CalEvent } from "../lib/store";
 
@@ -29,25 +32,20 @@ function Index() {
 
   return (
     <PageIn className="bg-home flex flex-col items-center justify-center">
-      <motion.h1
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.1, type: "spring", stiffness: 140, damping: 20 }}
-        className="text-center text-5xl font-semibold tracking-tight text-foreground md:text-7xl"
-      >
-        Welcome home.
-      </motion.h1>
+      <TogetherCounter />
+      <div className="mx-auto grid w-full max-w-5xl items-center gap-10 pt-12 md:grid-cols-[200px_1fr_200px]">
+        <PostIt title="Hankának:" storageKey="postit-hanka" tilt={-3} />
       <motion.div
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.25, type: "spring", stiffness: 140, damping: 20 }}
         whileHover={{ y: -4, scale: 1.02 }}
         whileTap={{ scale: 0.98 }}
-        className="mt-12"
+        className="mx-auto w-full max-w-sm"
       >
-        <Link
+        <WoodBox><Link
           to="/calendar"
-          className="group flex w-80 items-center gap-4 rounded-3xl border bg-card p-5 shadow-soft"
+          className="group flex w-full items-center gap-4 p-5"
         >
           <div className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-2xl bg-today text-today-foreground">
             {d ? (
@@ -69,8 +67,10 @@ function Index() {
             </p>
           </div>
           <ChevronRight className="h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-1" />
-        </Link>
+        </Link></WoodBox>
       </motion.div>
+        <PostIt title="Beninek:" storageKey="postit-beni" tilt={3} />
+      </div>
     </PageIn>
   );
 }

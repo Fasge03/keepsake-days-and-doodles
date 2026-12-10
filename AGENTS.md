@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application rules
+- Keep globe rendering in a lazily imported browser-only component, because WebGL cannot initialize during SSR.
+- Store notebook pages by local calendar date and filter empty pages from History, so midnight never carries yesterday's content forward.
+- Link globe places to trip IDs through validated optional album search, so pin navigation highlights the matching album.
+- Express decorative frame, pen, and globe colors through global semantic tokens, so presentation stays theme-consistent.

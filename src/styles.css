@@ -33,6 +33,7 @@
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-hand: "Caveat", cursive;
   --color-paper: var(--paper);
+  --color-postit-ink: var(--postit-ink);
   --color-today: var(--today);
   --color-today-foreground: var(--today-foreground);
   --radius-sm: calc(var(--radius) - 4px);
@@ -79,23 +80,30 @@
 
 :root {
   --radius: 0.875rem;
+  --wood: oklch(0.78 0.085 4); --wood-dark: oklch(0.62 0.1 4); --wood-light: oklch(0.91 0.045 4);
+  --nail: oklch(0.72 0.02 4); --leaf: oklch(0.58 0.1 145); --leaf-edge: oklch(0.43 0.08 145);
+  --blossom: oklch(0.8 0.11 4); --blossom-edge: oklch(0.6 0.12 4); --flower-center: oklch(0.85 0.12 85);
+  --postit: oklch(0.93 0.12 98); --postit-dark: oklch(0.84 0.13 92); --postit-ink: oklch(0.3 0.02 70);
+  --postit-fold: oklch(0.97 0.08 100); --frame-shadow: oklch(0.42 0.07 4 / 0.25);
+  --globe-pin: oklch(0.65 0.2 4); --globe-atmosphere: oklch(0.75 0.08 230); --globe-clear: oklch(1 0 0 / 0);
+  --ink-charcoal: oklch(0.25 0.02 260); --ink-rose: oklch(0.58 0.19 4); --ink-blue: oklch(0.5 0.14 240); --ink-green: oklch(0.48 0.12 150);
   --paper: oklch(0.995 0.002 90);
-  --today: oklch(0.62 0.19 25);
+  --today: oklch(0.7 0.14 4);
   --today-foreground: oklch(0.99 0 0);
   --shadow-nav: 0 8px 30px -8px oklch(0.2 0.02 260 / 0.18), 0 1px 2px oklch(0.2 0.02 260 / 0.06);
   --shadow-soft: 0 20px 50px -20px oklch(0.2 0.02 260 / 0.25);
   --bg-home: radial-gradient(ellipse at 20% 0%, oklch(0.93 0.05 250), transparent 60%), radial-gradient(ellipse at 90% 100%, oklch(0.94 0.05 20), transparent 55%), oklch(0.98 0.005 250);
-  --bg-notes: linear-gradient(180deg, oklch(0.93 0.03 75), oklch(0.88 0.04 60));
+  --bg-notes: linear-gradient(180deg, oklch(0.97 0.025 4), oklch(0.94 0.035 4));
   --bg-fav: radial-gradient(ellipse at 10% 10%, oklch(0.93 0.06 10), transparent 60%), radial-gradient(ellipse at 90% 80%, oklch(0.94 0.05 340), transparent 55%), oklch(0.98 0.01 10);
   --bg-trips: linear-gradient(180deg, oklch(0.9 0.06 230), oklch(0.97 0.02 210) 60%, oklch(0.96 0.03 80));
-  --bg-cal: radial-gradient(ellipse at 50% 0%, oklch(0.94 0.04 150), transparent 60%), oklch(0.98 0.005 150);
+  --bg-cal: linear-gradient(180deg, oklch(0.96 0.035 4), oklch(0.99 0.005 4));
   --background: oklch(1 0 0);
   --foreground: oklch(0.18 0.01 260);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.129 0.042 264.695);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.129 0.042 264.695);
-  --primary: oklch(0.2 0.01 260);
+  --primary: oklch(0.65 0.15 4);
   --primary-foreground: oklch(0.984 0.003 247.858);
   --secondary: oklch(0.968 0.007 247.896);
   --secondary-foreground: oklch(0.208 0.042 265.755);
@@ -178,3 +186,64 @@
 @utility bg-trips { background: var(--bg-trips); }
 @utility bg-cal { background: var(--bg-cal); }
 @layer base { body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; } }
+
+@utility wood-frame {
+  background:
+    radial-gradient(circle at 7px 7px, var(--nail) 0 1.6px, var(--frame-shadow) 2.2px, transparent 2.8px),
+    radial-gradient(circle at calc(100% - 7px) 7px, var(--nail) 0 1.6px, var(--frame-shadow) 2.2px, transparent 2.8px),
+    radial-gradient(circle at 7px calc(100% - 7px), var(--nail) 0 1.6px, var(--frame-shadow) 2.2px, transparent 2.8px),
+    radial-gradient(circle at calc(100% - 7px) calc(100% - 7px), var(--nail) 0 1.6px, var(--frame-shadow) 2.2px, transparent 2.8px),
+    repeating-linear-gradient(92deg, var(--frame-shadow) 0 1px, transparent 1px 7px, var(--wood-light) 7px 9px, transparent 9px 16px),
+    repeating-linear-gradient(88deg, transparent 0 22px, var(--frame-shadow) 22px 24px, transparent 24px 41px),
+    linear-gradient(180deg, var(--wood-light), var(--wood) 45%, var(--wood-dark));
+  box-shadow:
+    inset 0 1px 0 var(--wood-light),
+    inset 0 -2px 0 var(--frame-shadow),
+    0 10px 28px -10px var(--frame-shadow);
+}
+@utility wood-inset {
+  box-shadow: inset 0 2px 4px var(--frame-shadow), 0 1px 0 var(--wood-light);
+}
+@layer components {
+  .postit {
+    position: relative;
+    background: linear-gradient(170deg, var(--postit) 70%, var(--postit-dark));
+    color: var(--postit-ink);
+    border-bottom-right-radius: 28px 10px;
+    box-shadow: 0 1px 1px oklch(0.3 0.04 60 / 0.15), 4px 10px 18px -8px oklch(0.3 0.04 60 / 0.45);
+  }
+  .postit::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 34px;
+    height: 34px;
+    background: linear-gradient(315deg, transparent 50%, var(--postit-fold) 50%, var(--postit-dark) 100%);
+    border-top-left-radius: 8px;
+    box-shadow: -3px -3px 6px -2px oklch(0.3 0.04 60 / 0.25);
+  }
+  .postit::before {
+    content: "";
+    position: absolute;
+    right: 10px;
+    bottom: 6px;
+    width: 60%;
+    height: 14px;
+    transform: rotate(4deg) skewX(20deg);
+    box-shadow: 8px 10px 12px oklch(0.3 0.04 60 / 0.35);
+    z-index: -1;
+  }
+}
+@keyframes sway {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+@utility animate-sway { animation: sway 5s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .animate-sway { animation: none; } }
+@layer base { body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; } }
+
+@utility bg-world { background: var(--bg-home); }
+.notes-paper { width: min(820px, 100%); aspect-ratio: 820 / 1100; }
+* { letter-spacing: 0; }
+@media (max-width: 640px) { .nav-label { position: absolute; top: 60px; left: 50%; transform: translateX(-50%); background: var(--card); color: var(--foreground); padding: 4px 8px; border-radius: 4px; } }

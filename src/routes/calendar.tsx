@@ -2,6 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "motion/react";
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, Plus, Trash2, X } from "lucide-react";
+import { Button } from "../components/ui/button";
+import { Countdown } from "../components/Countdown";
+import { WoodBox } from "../components/WoodBox";
 import { PageIn } from "../components/TopNav";
 import { useStored, uid, dateKey, type CalEvent } from "../lib/store";
 import { pageHead } from "../lib/head";
@@ -52,33 +55,34 @@ function CalendarPage() {
   return (
     <PageIn className="bg-cal">
       <div className="mx-auto max-w-4xl">
-        <div className="mb-8 flex items-center justify-between">
+        <Countdown />
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.h1
               key={month.toISOString()}
               initial={{ opacity: 0, y: dir * 20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -dir * 20 }}
-              className="text-4xl font-semibold tracking-tight text-foreground"
+              className="text-3xl font-semibold text-foreground"
             >
               {month.toLocaleDateString("en-US", { month: "long" })}{" "}
               <span className="text-muted-foreground">{month.getFullYear()}</span>
             </motion.h1>
           </AnimatePresence>
           <div className="flex gap-2">
-            <button aria-label="Previous month" disabled={!canPrev} onClick={() => go(-1)} className="rounded-full border bg-card p-2.5 shadow-nav transition hover:scale-105 disabled:opacity-30">
+            <Button variant="outline" size="icon" aria-label="Previous month" disabled={!canPrev} onClick={() => go(-1)} className="rounded-full border bg-card p-2.5 shadow-nav transition hover:scale-105 disabled:opacity-30">
               <ChevronLeft className="h-5 w-5" />
-            </button>
-            <button onClick={() => { setDir(0); setMonth(new Date(now.getFullYear(), now.getMonth(), 1)); }} className="rounded-full border bg-card px-4 text-sm font-medium shadow-nav transition hover:scale-105">
+            </Button>
+            <Button onClick={() => { setDir(0); setMonth(new Date(now.getFullYear(), now.getMonth(), 1)); }} className="rounded-full border bg-card px-4 text-sm font-medium shadow-nav transition hover:scale-105">
               Today
-            </button>
-            <button aria-label="Next month" onClick={() => go(1)} className="rounded-full border bg-card p-2.5 shadow-nav transition hover:scale-105">
+            </Button>
+            <Button variant="outline" size="icon" aria-label="Next month" onClick={() => go(1)} className="rounded-full border bg-card p-2.5 shadow-nav transition hover:scale-105">
               <ChevronRight className="h-5 w-5" />
-            </button>
+            </Button>
           </div>
         </div>
 
-        <div className="overflow-hidden rounded-3xl border bg-card p-4 shadow-soft">
+        <WoodBox><div className="overflow-hidden p-2 sm:p-4">
           <div className="grid grid-cols-7 pb-2">
             {WD.map((w) => (
               <div key={w} className="text-center text-xs font-semibold uppercase text-muted-foreground">{w}</div>
@@ -106,14 +110,14 @@ function CalendarPage() {
                     whileHover={disabled ? {} : { scale: 1.04 }}
                     whileTap={disabled ? {} : { scale: 0.96 }}
                     onClick={() => setSelected(k)}
-                    className={`flex aspect-square flex-col items-start rounded-2xl p-2 text-left transition-colors md:aspect-[1.2] ${
+                    className={`min-w-0 flex aspect-square flex-col items-start rounded-2xl p-2 text-left transition-colors md:aspect-[1.2] ${
                       isToday ? "bg-today text-today-foreground" : "hover:bg-secondary"
                     } ${disabled ? "opacity-25" : ""} ${selected === k && !isToday ? "ring-2 ring-primary" : ""}`}
                   >
                     <span className="text-sm font-semibold">{c.getDate()}</span>
                     <div className="mt-auto flex w-full flex-col gap-0.5">
                       {evs.slice(0, 2).map((e) => (
-                        <span key={e.id} className={`truncate rounded-md px-1 text-[10px] font-medium ${isToday ? "bg-today-foreground/20" : "bg-secondary text-foreground"}`}>
+                        <span key={e.id} className={`block max-w-full truncate rounded-md px-1 text-[10px] font-medium ${isToday ? "bg-today-foreground/20" : "bg-secondary text-foreground"}`}>
                           {e.title}
                         </span>
                       ))}
@@ -124,7 +128,7 @@ function CalendarPage() {
               })}
             </motion.div>
           </AnimatePresence>
-        </div>
+        </div></WoodBox>
       </div>
 
       <AnimatePresence>
@@ -142,21 +146,21 @@ function CalendarPage() {
                 <h2 className="text-xl font-semibold">
                   {new Date(selected + "T00:00:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}
                 </h2>
-                <button aria-label="Close" onClick={() => setSelected(null)} className="rounded-full p-1.5 hover:bg-secondary"><X className="h-5 w-5" /></button>
+                <Button aria-label="Close" onClick={() => setSelected(null)} className="rounded-full p-1.5 hover:bg-secondary"><X className="h-5 w-5" /></Button>
               </div>
               <ul className="mb-4 space-y-2">
                 {dayEvents.length === 0 && <li className="text-sm text-muted-foreground">No events yet.</li>}
                 {dayEvents.map((e) => (
                   <motion.li layout key={e.id} className="flex items-center justify-between rounded-xl bg-secondary px-3 py-2">
                     <span className="text-sm font-medium">{e.time && <span className="mr-2 text-muted-foreground">{e.time}</span>}{e.title}</span>
-                    <button aria-label="Delete event" onClick={() => setEvents((p) => p.filter((x) => x.id !== e.id))} className="text-muted-foreground hover:text-destructive"><Trash2 className="h-4 w-4" /></button>
+                    <Button aria-label="Delete event" onClick={() => setEvents((p) => p.filter((x) => x.id !== e.id))} className="text-muted-foreground hover:text-destructive"><Trash2 className="h-4 w-4" /></Button>
                   </motion.li>
                 ))}
               </ul>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <input value={title} onChange={(e) => setTitle(e.target.value)} onKeyDown={(e) => e.key === "Enter" && add()} placeholder="Event name" className="min-w-0 flex-1 rounded-xl border bg-background px-3 py-2 text-sm outline-hidden focus:ring-2 focus:ring-ring" />
                 <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className="rounded-xl border bg-background px-2 text-sm" />
-                <button aria-label="Add event" onClick={add} className="rounded-xl bg-primary px-3 text-primary-foreground transition hover:scale-105"><Plus className="h-4 w-4" /></button>
+                <Button aria-label="Add event" onClick={add} className="rounded-xl bg-primary px-3 text-primary-foreground transition hover:scale-105"><Plus className="h-4 w-4" /></Button>
               </div>
             </motion.div>
           </motion.div>
