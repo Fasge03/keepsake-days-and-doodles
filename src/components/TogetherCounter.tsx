@@ -1,36 +1,44 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Pencil } from "lucide-react";
-import { useStored, dateKey } from "../lib/store";
+import { Settings, X } from "lucide-react";
+import { useStored, parseLocal, toLocalInput, diffParts } from "../lib/store";
+import { WoodBox } from "./WoodBox";
 
-function elapsed(start: Date, now: Date) {
-  let years = now.getFullYear() - start.getFullYear();
-  let months = now.getMonth() - start.getMonth();
-  let days = now.getDate() - start.getDate();
-  if (days < 0) {
-    months -= 1;
-    days += new Date(now.getFullYear(), now.getMonth(), 0).getDate();
-  }
-  if (months < 0) {
-    years -= 1;
-    months += 12;
-  }
-  const sinceMidnight = Math.floor((now.getTime() - new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()) / 1000);
-  return {
-    years,
-    months,
-    days,
-    hours: Math.floor(sinceMidnight / 3600),
-    minutes: Math.floor((sinceMidnight % 3600) / 60),
-    seconds: sinceMidnight % 60,
-  };
+function SinceForm({ initial, onSave, max }: { initial: string | null; onSave: (v: string) => void; max: string }) {
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        const v = new FormData(e.currentTarget).get("since");
+        if (typeof v === "string" && v) onSave(v.length === 16 ? `${v}:00` : v);
+      }}
+      className="flex flex-col gap-2 p-3"
+    >
+      <label htmlFor="since" className="text-xs font-medium text-muted-foreground">
+        Mióta vagytok együtt?
+      </label>
+      <input
+        id="since"
+        name="since"
+        type="datetime-local"
+        step={1}
+        required
+        max={max}
+        defaultValue={toLocalInput(initial)}
+        className="rounded-lg border bg-background px-2 py-1.5 text-sm tabular-nums"
+      />
+      <button type="submit" className="rounded-lg bg-primary py-1.5 text-sm font-medium text-primary-foreground">
+        Mentés
+      </button>
+    </form>
+  );
 }
 
 export function TogetherCounter() {
   const [start, setStart, ready] = useStored<string | null>("together-since", null);
   const [now, setNow] = useState<Date | null>(null);
   const [detailed, setDetailed] = useState(false);
-  const [editing, setEditing] = useState(false);
+  const [settings, setSettings] = useState(false);
 
   useEffect(() => {
     setNow(new Date());
@@ -39,49 +47,23 @@ export function TogetherCounter() {
   }, []);
 
   if (!ready || !now) return null;
-
-  const showForm = editing || !start;
-  const t = start ? elapsed(new Date(start + "T00:00:00"), now) : null;
+  const max = toLocalInput(now.toISOString());
+  const t = start ? diffParts(parseLocal(start), now) : null;
+  const pad = (n: number) => String(n).padStart(2, "0");
 
   return (
-    <div className="fixed left-4 top-28 z-40 md:left-6 md:top-6">
-      {showForm ? (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            const v = new FormData(e.currentTarget).get("since");
-            if (typeof v === "string" && v) {
-              setStart(v);
-              setEditing(false);
-            }
-          }}
-          className="flex flex-col gap-2 rounded-2xl border bg-card/90 p-3 shadow-soft backdrop-blur"
-        >
-          <label htmlFor="since" className="text-xs font-medium text-muted-foreground">
-            Mióta vagytok együtt?
-          </label>
-          <input
-            id="since"
-            name="since"
-            type="date"
-            required
-            max={dateKey(now)}
-            defaultValue={start ?? ""}
-            className="rounded-lg border bg-background px-2 py-1.5 text-sm"
-          />
-          <button type="submit" className="rounded-lg bg-primary py-1.5 text-sm font-medium text-primary-foreground">
-            Mentés
-          </button>
-        </form>
-      ) : (
-        t && (
-          <div className="group relative">
+    <>
+      <div className="fixed left-4 top-32 z-40 md:left-6 md:top-6">
+        <WoodBox>
+          {!t ? (
+            <SinceForm initial={null} max={max} onSave={setStart} />
+          ) : (
             <button
               type="button"
               onClick={() => setDetailed((d) => !d)}
               aria-expanded={detailed}
-              aria-label={detailed ? "Óra és másodperc elrejtése" : "Óra és másodperc mutatása"}
-              className="flex flex-col items-start rounded-2xl border bg-card/85 px-4 py-2.5 text-left shadow-soft backdrop-blur transition hover:bg-card"
+              aria-label={detailed ? "Óra, perc és másodperc elrejtése" : "Óra, perc és másodperc mutatása"}
+              className="flex flex-col items-start px-4 py-2.5 text-left"
             >
               <span className="font-semibold tabular-nums tracking-tight text-foreground">
                 {t.years}yr {t.months}m {t.days}d
@@ -94,23 +76,61 @@ export function TogetherCounter() {
                     exit={{ height: 0, opacity: 0 }}
                     className="overflow-hidden text-sm tabular-nums text-muted-foreground"
                   >
-                    {t.hours}h {String(t.minutes).padStart(2, "0")}min {String(t.seconds).padStart(2, "0")}s
+                    {t.hours}h {pad(t.minutes)}min {pad(t.seconds)}s
                   </motion.span>
                 )}
               </AnimatePresence>
-              <span className="font-hand text-2xl leading-none text-primary">Together</span>
+              <span className="font-hand text-2xl font-bold leading-none text-primary">Together</span>
             </button>
-            <button
-              type="button"
-              onClick={() => setEditing(true)}
-              aria-label="Kezdő dátum módosítása"
-              className="absolute -right-2 -top-2 rounded-full border bg-card p-1 text-muted-foreground opacity-0 shadow-soft transition focus:opacity-100 group-hover:opacity-100 hover:text-foreground"
-            >
-              <Pencil className="h-3 w-3" />
-            </button>
-          </div>
-        )
+          )}
+        </WoodBox>
+      </div>
+
+      {t && (
+        <button
+          type="button"
+          onClick={() => setSettings(true)}
+          aria-label="Beállítások"
+          title="Beállítások"
+          className="fixed bottom-4 right-4 z-40 rounded-full p-2 text-muted-foreground opacity-25 transition hover:bg-card/70 hover:opacity-100 focus-visible:opacity-100"
+        >
+          <Settings className="h-4 w-4" />
+        </button>
       )}
-    </div>
+
+      <AnimatePresence>
+        {settings && (
+          <motion.div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/25 p-4"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setSettings(false)}
+          >
+            <motion.div
+              initial={{ y: 30, scale: 0.95, opacity: 0 }}
+              animate={{ y: 0, scale: 1, opacity: 1 }}
+              exit={{ y: 30, scale: 0.95, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-xs"
+            >
+              <WoodBox innerClassName="relative">
+                <button aria-label="Bezárás" onClick={() => setSettings(false)} className="absolute right-2 top-2 rounded-full p-1 text-muted-foreground hover:bg-secondary">
+                  <X className="h-4 w-4" />
+                </button>
+                <SinceForm
+                  initial={start}
+                  max={max}
+                  onSave={(v) => {
+                    setStart(v);
+                    setSettings(false);
+                  }}
+                />
+              </WoodBox>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }

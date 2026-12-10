@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "motion/react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Plus, X, ImagePlus, ChevronLeft, ChevronRight, Trash2 } from "lucide-react";
 import { PageIn } from "../components/TopNav";
 import { useStored, uid, fileToDataUrl, type Trip } from "../lib/store";
@@ -8,40 +8,47 @@ import { pageHead } from "../lib/head";
 
 export const Route = createFileRoute("/trips")({
   head: () => pageHead("Trips", "Our trips and experiences together."),
+  validateSearch: (s: Record<string, unknown>): { trip?: string } => ({ trip: typeof s.trip === "string" ? s.trip : undefined }),
   component: TripsPage,
 });
 
 function TripsPage() {
-  const [trips, setTrips] = useStored<Trip[]>("trips", []);
+  const [trips, setTrips, ready] = useStored<Trip[]>("trips", []);
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<{ trip: Trip; i: number } | null>(null);
+  const { trip: focusId } = Route.useSearch();
+
+  useEffect(() => {
+    if (!ready || !focusId) return;
+    const t = setTimeout(() => document.getElementById(`trip-${focusId}`)?.scrollIntoView({ behavior: "smooth", block: "center" }), 350);
+    return () => clearTimeout(t);
+  }, [ready, focusId]);
 
   return (
     <PageIn className="bg-trips">
       <div className="mx-auto max-w-3xl">
         <div className="mb-10 flex items-end justify-between">
-          <div>
-            <h1 className="text-5xl font-semibold tracking-tight">Trips</h1>
-            <p className="mt-2 text-muted-foreground">Every place we've been, in one scroll.</p>
-          </div>
+          <h1 className="text-5xl font-semibold tracking-tight">Trips</h1>
           <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} onClick={() => setOpen(true)} className="flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-medium text-primary-foreground shadow-nav">
-            <Plus className="h-4 w-4" /> Add experience
+            <Plus className="h-4 w-4" /> Esemény
           </motion.button>
         </div>
 
         {trips.length === 0 && (
-          <div className="rounded-3xl border border-dashed bg-card/60 p-12 text-center text-muted-foreground">No trips yet — add your first experience.</div>
+          <div className="rounded-3xl border border-dashed bg-card/60 p-12 text-center text-muted-foreground">Még nincs esemény — add hozzá az elsőt.</div>
         )}
 
         <div className="space-y-10">
           {trips.map((t, idx) => (
             <motion.article
               key={t.id}
+              id={`trip-${t.id}`}
+              data-focus={t.id === focusId}
               initial={{ opacity: 0, y: 60 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-80px" }}
               transition={{ type: "spring", stiffness: 120, damping: 20, delay: idx < 3 ? idx * 0.05 : 0 }}
-              className="group rounded-3xl border bg-card p-6 shadow-soft"
+              className="group scroll-mt-32 rounded-3xl border bg-card p-6 shadow-soft data-[focus=true]:ring-4 data-[focus=true]:ring-primary"
             >
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
@@ -109,7 +116,7 @@ function AddTrip({ onClose, onSave }: { onClose: () => void; onSave: (t: Trip) =
     <motion.div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/25 p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
       <motion.div initial={{ y: 60, opacity: 0, scale: 0.95 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ y: 60, opacity: 0, scale: 0.95 }} transition={{ type: "spring", stiffness: 300, damping: 28 }} onClick={(e) => e.stopPropagation()} className="w-full max-w-lg rounded-3xl bg-card p-6 shadow-soft">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-xl font-semibold">Add experience</h2>
+          <h2 className="text-xl font-semibold">Új esemény</h2>
           <button aria-label="Close" onClick={onClose} className="rounded-full p-1.5 hover:bg-secondary"><X className="h-5 w-5" /></button>
         </div>
         <input autoFocus value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Title" className="mb-3 w-full rounded-xl border bg-background px-3 py-2.5 outline-hidden focus:ring-2 focus:ring-ring" />
@@ -131,7 +138,7 @@ function AddTrip({ onClose, onSave }: { onClose: () => void; onSave: (t: Trip) =
         </div>
         <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder="A short story about it…" rows={3} className="mb-4 w-full resize-none rounded-xl border bg-background px-3 py-2.5 outline-hidden focus:ring-2 focus:ring-ring" />
         <button disabled={!title.trim()} onClick={() => onSave({ id: uid(), title: title.trim(), text: text.trim(), images, created: Date.now() })} className="w-full rounded-xl bg-primary py-3 font-medium text-primary-foreground transition hover:opacity-90 disabled:opacity-40">
-          Save experience
+          Mentés
         </button>
       </motion.div>
     </motion.div>

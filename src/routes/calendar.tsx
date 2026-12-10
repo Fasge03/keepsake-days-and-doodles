@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from "motion/react";
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, Plus, Trash2, X } from "lucide-react";
 import { PageIn } from "../components/TopNav";
+import { Countdown } from "../components/Countdown";
+import { WoodBox } from "../components/WoodBox";
 import { useStored, uid, dateKey, type CalEvent } from "../lib/store";
 import { pageHead } from "../lib/head";
 
@@ -52,6 +54,7 @@ function CalendarPage() {
   return (
     <PageIn className="bg-cal">
       <div className="mx-auto max-w-4xl">
+        <Countdown />
         <div className="mb-8 flex items-center justify-between">
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.h1
@@ -78,7 +81,8 @@ function CalendarPage() {
           </div>
         </div>
 
-        <div className="overflow-hidden rounded-3xl border bg-card p-4 shadow-soft">
+        <WoodBox>
+        <div className="overflow-hidden p-4">
           <div className="grid grid-cols-7 pb-2">
             {WD.map((w) => (
               <div key={w} className="text-center text-xs font-semibold uppercase text-muted-foreground">{w}</div>
@@ -107,13 +111,13 @@ function CalendarPage() {
                     whileTap={disabled ? {} : { scale: 0.96 }}
                     onClick={() => setSelected(k)}
                     className={`flex aspect-square flex-col items-start rounded-2xl p-2 text-left transition-colors md:aspect-[1.2] ${
-                      isToday ? "bg-today text-today-foreground" : "hover:bg-secondary"
+                      isToday ? "bg-primary text-primary-foreground" : "hover:bg-secondary"
                     } ${disabled ? "opacity-25" : ""} ${selected === k && !isToday ? "ring-2 ring-primary" : ""}`}
                   >
                     <span className="text-sm font-semibold">{c.getDate()}</span>
                     <div className="mt-auto flex w-full flex-col gap-0.5">
                       {evs.slice(0, 2).map((e) => (
-                        <span key={e.id} className={`truncate rounded-md px-1 text-[10px] font-medium ${isToday ? "bg-today-foreground/20" : "bg-secondary text-foreground"}`}>
+                        <span key={e.id} className={`truncate rounded-md px-1 text-[10px] font-medium ${isToday ? "bg-primary-foreground/25" : "bg-secondary text-foreground"}`}>
                           {e.title}
                         </span>
                       ))}
@@ -125,6 +129,7 @@ function CalendarPage() {
             </motion.div>
           </AnimatePresence>
         </div>
+        </WoodBox>
       </div>
 
       <AnimatePresence>

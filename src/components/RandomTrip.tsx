@@ -3,23 +3,23 @@ import { Link } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { ChevronRight, Plane, Shuffle } from "lucide-react";
 import { useStored, type Trip } from "../lib/store";
+import { WoodBox } from "./WoodBox";
 
 export function RandomTrip() {
   const [trips, , ready] = useStored<Trip[]>("trips", []);
   const [seed, setSeed] = useState(() => Math.random());
 
-  if (!ready) return <div className="h-56 w-full rounded-3xl bg-card/50" />;
+  if (!ready) return <div className="h-56 w-full rounded-2xl bg-card/50" />;
 
   if (trips.length === 0) {
     return (
-      <Link
-        to="/trips"
-        className="flex w-full items-center gap-4 rounded-3xl border border-dashed bg-card/80 p-6 text-muted-foreground shadow-soft backdrop-blur"
-      >
-        <Plane className="h-6 w-6" />
-        <span className="flex-1">Még nincs utazás — add hozzá az elsőt.</span>
-        <ChevronRight className="h-5 w-5" />
-      </Link>
+      <WoodBox>
+        <Link to="/trips" className="flex w-full items-center gap-4 p-6 text-muted-foreground">
+          <Plane className="h-6 w-6" />
+          <span className="flex-1">Még nincs utazás — add hozzá az elsőt.</span>
+          <ChevronRight className="h-5 w-5" />
+        </Link>
+      </WoodBox>
     );
   }
 
@@ -27,11 +27,12 @@ export function RandomTrip() {
   const photos = trip.images.slice(0, 4);
 
   return (
+    <WoodBox>
     <motion.article
       key={trip.id}
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      className="w-full rounded-3xl border bg-card/90 p-5 shadow-soft backdrop-blur"
+      className="w-full overflow-hidden p-5"
     >
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
@@ -49,7 +50,7 @@ export function RandomTrip() {
               <Shuffle className="h-4 w-4" />
             </button>
           )}
-          <Link to="/trips" aria-label="Összes utazás" className="rounded-full p-2 text-muted-foreground transition hover:bg-secondary hover:text-foreground">
+          <Link to="/trips" search={{ trip: trip.id }} aria-label="Album megnyitása" className="rounded-full p-2 text-muted-foreground transition hover:bg-secondary hover:text-foreground">
             <ChevronRight className="h-5 w-5" />
           </Link>
         </div>
@@ -66,5 +67,6 @@ export function RandomTrip() {
         trip.text && <p className="mt-3 line-clamp-3 leading-relaxed text-foreground/80">{trip.text}</p>
       )}
     </motion.article>
+    </WoodBox>
   );
 }

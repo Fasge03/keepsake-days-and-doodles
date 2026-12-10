@@ -50,6 +50,46 @@ export type CalEvent = { id: string; date: string; title: string; time?: string 
 
 export type Trip = { id: string; title: string; text: string; images: string[]; created: number };
 
+export type Place = { id: string; name: string; lat: number; lng: number; tripId?: string };
+
+export function parseLocal(s: string) {
+  return new Date(s.includes("T") ? s : `${s}T00:00:00`);
+}
+
+export function toLocalInput(s: string | null | undefined) {
+  if (!s) return "";
+  const d = parseLocal(s);
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${dateKey(d)}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+
+function addMonths(d: Date, n: number) {
+  const r = new Date(d);
+  const day = r.getDate();
+  r.setDate(1);
+  r.setMonth(r.getMonth() + n);
+  const last = new Date(r.getFullYear(), r.getMonth() + 1, 0).getDate();
+  r.setDate(Math.min(day, last));
+  return r;
+}
+
+export function diffParts(from: Date, to: Date) {
+  if (to.getTime() <= from.getTime()) return { years: 0, months: 0, days: 0, hours: 0, minutes: 0, seconds: 0, done: true };
+  let total = (to.getFullYear() - from.getFullYear()) * 12 + to.getMonth() - from.getMonth();
+  let anchor = addMonths(from, total);
+  if (anchor.getTime() > to.getTime()) {
+    total -= 1;
+    anchor = addMonths(from, total);
+  }
+  let s = Math.floor((to.getTime() - anchor.getTime()) / 1000);
+  const days = Math.floor(s / 86400);
+  s -= days * 86400;
+  const hours = Math.floor(s / 3600);
+  s -= hours * 3600;
+  const minutes = Math.floor(s / 60);
+  return { years: Math.floor(total / 12), months: total % 12, days, hours, minutes, seconds: s - minutes * 60, done: false };
+}
+
 export function dateKey(d: Date) {
   const m = String(d.getMonth() + 1).padStart(2, "0");
   const day = String(d.getDate()).padStart(2, "0");

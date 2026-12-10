@@ -80,19 +80,24 @@
 :root {
   --radius: 0.875rem;
   --paper: oklch(0.995 0.002 90);
-  --today: oklch(0.62 0.19 25);
-  --today-foreground: oklch(0.99 0 0);
+  --today: oklch(0.66 0.15 2);
+  --today-foreground: oklch(0.99 0.005 0);
+  --postit: oklch(0.93 0.12 98);
+  --postit-dark: oklch(0.84 0.13 92);
+  --postit-ink: oklch(0.3 0.04 60);
   --shadow-nav: 0 8px 30px -8px oklch(0.2 0.02 260 / 0.18), 0 1px 2px oklch(0.2 0.02 260 / 0.06);
   --shadow-soft: 0 20px 50px -20px oklch(0.2 0.02 260 / 0.25);
   --bg-pattern: linear-gradient(oklch(0.97 0.02 70 / 0.45), oklch(0.97 0.02 70 / 0.45)), url("/images/bg-pattern.jpeg") center / cover fixed, oklch(0.96 0.025 70);
   --bg-home: var(--bg-pattern);
   --bg-notes: var(--bg-pattern);
-  --bg-fav: var(--bg-pattern);
-  --bg-trips: url("/images/bg-winter.jpeg") center / cover fixed, oklch(0.95 0.02 70);
+  --bg-fav: url("/images/bg-doodles.png") center / cover fixed, oklch(0.97 0.015 75);
+  --bg-trips: url("/images/bg-road.jpeg") center / cover fixed, oklch(0.9 0.01 240);
   --bg-cal: var(--bg-pattern);
-  --wood: oklch(0.48 0.08 55);
-  --wood-dark: oklch(0.34 0.06 50);
-  --wood-light: oklch(0.62 0.09 62);
+  --bg-world: var(--bg-pattern);
+  --wood: oklch(0.4 0.05 50);
+  --wood-dark: oklch(0.28 0.04 45);
+  --wood-light: oklch(0.52 0.06 58);
+  --nail: oklch(0.45 0.01 60);
   --leaf: oklch(0.55 0.09 145);
   --blossom: oklch(0.8 0.09 15);
   --background: oklch(1 0 0);
@@ -101,8 +106,8 @@
   --card-foreground: oklch(0.129 0.042 264.695);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.129 0.042 264.695);
-  --primary: oklch(0.3 0.05 45);
-  --primary-foreground: oklch(0.97 0.015 70);
+  --primary: oklch(0.66 0.15 2);
+  --primary-foreground: oklch(0.99 0.005 0);
   --secondary: oklch(0.968 0.007 247.896);
   --secondary-foreground: oklch(0.208 0.042 265.755);
   --muted: oklch(0.968 0.007 247.896);
@@ -183,8 +188,13 @@
 @utility bg-fav { background: var(--bg-fav); }
 @utility bg-trips { background: var(--bg-trips); }
 @utility bg-cal { background: var(--bg-cal); }
+@utility bg-world { background: var(--bg-world); }
 @utility wood-frame {
   background:
+    radial-gradient(circle at 7px 7px, var(--nail) 0 1.6px, oklch(0.2 0.02 50 / 0.5) 2.2px, transparent 2.8px),
+    radial-gradient(circle at calc(100% - 7px) 7px, var(--nail) 0 1.6px, oklch(0.2 0.02 50 / 0.5) 2.2px, transparent 2.8px),
+    radial-gradient(circle at 7px calc(100% - 7px), var(--nail) 0 1.6px, oklch(0.2 0.02 50 / 0.5) 2.2px, transparent 2.8px),
+    radial-gradient(circle at calc(100% - 7px) calc(100% - 7px), var(--nail) 0 1.6px, oklch(0.2 0.02 50 / 0.5) 2.2px, transparent 2.8px),
     repeating-linear-gradient(92deg, oklch(0.3 0.05 50 / 0.18) 0 1px, transparent 1px 7px, oklch(0.7 0.08 65 / 0.12) 7px 9px, transparent 9px 16px),
     repeating-linear-gradient(88deg, transparent 0 22px, oklch(0.3 0.05 50 / 0.15) 22px 24px, transparent 24px 41px),
     linear-gradient(180deg, var(--wood-light), var(--wood) 45%, var(--wood-dark));
@@ -195,6 +205,37 @@
 }
 @utility wood-inset {
   box-shadow: inset 0 2px 4px oklch(0.25 0.04 45 / 0.35), 0 1px 0 oklch(0.75 0.08 65 / 0.5);
+}
+@layer components {
+  .postit {
+    position: relative;
+    background: linear-gradient(170deg, var(--postit) 70%, var(--postit-dark));
+    color: var(--postit-ink);
+    border-bottom-right-radius: 28px 10px;
+    box-shadow: 0 1px 1px oklch(0.3 0.04 60 / 0.15), 4px 10px 18px -8px oklch(0.3 0.04 60 / 0.45);
+  }
+  .postit::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 34px;
+    height: 34px;
+    background: linear-gradient(315deg, transparent 50%, oklch(0.97 0.08 100) 50%, var(--postit-dark) 100%);
+    border-top-left-radius: 8px;
+    box-shadow: -3px -3px 6px -2px oklch(0.3 0.04 60 / 0.25);
+  }
+  .postit::before {
+    content: "";
+    position: absolute;
+    right: 10px;
+    bottom: 6px;
+    width: 60%;
+    height: 14px;
+    transform: rotate(4deg) skewX(20deg);
+    box-shadow: 8px 10px 12px oklch(0.3 0.04 60 / 0.35);
+    z-index: -1;
+  }
 }
 @keyframes sway {
   0%, 100% { transform: rotate(-3deg); }
