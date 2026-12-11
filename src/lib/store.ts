@@ -1,26 +1,48 @@
-import { useEffect, useState, useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { readSharedState, writeSharedState } from "./supabase";
 
 export function useStored<T>(key: string, initial: T) {
   const [value, setValue] = useState<T>(initial);
   const [ready, setReady] = useState(false);
+
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(key);
-      if (raw) setValue(JSON.parse(raw) as T);
-    } catch {
-      /* ignore */
-    }
-    setReady(true);
+    let active = true;
+    const localValue = (() => {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? (JSON.parse(raw) as T) : null;
+      } catch {
+        return null;
+      }
+    })();
+    if (localValue !== null) setValue(localValue);
+
+    void readSharedState(key)
+      .then((sharedValue) => {
+        if (!active) return;
+        if (sharedValue !== null) setValue(sharedValue as T);
+        setReady(true);
+      })
+      .catch(() => {
+        if (active) setReady(true);
+      });
+
+    return () => {
+      active = false;
+    };
   }, [key]);
+
   useEffect(() => {
     if (!ready) return;
     try {
       localStorage.setItem(key, JSON.stringify(value));
     } catch {
-      /* storage full */
+      return;
     }
+    void writeSharedState(key, value).catch(() => undefined);
   }, [key, value, ready]);
-  const update = useCallback((v: T | ((p: T) => T)) => setValue(v), []);
+
+  const update = useCallback((next: T | ((previous: T) => T)) => setValue(next), []);
   return [value, update, ready] as const;
 }
 
@@ -50,7 +72,7 @@ export type CalEvent = { id: string; date: string; title: string; time?: string 
 
 export type Trip = { id: string; title: string; text: string; images: string[]; created: number };
 
-export type Place = { id: string; name: string; lat: number; lng: number; tripId?: string };
+export type Place = { id: string; name: string; lat: number; lng: number; tripId?: string; mapsUrl?: string };
 
 export function parseLocal(s: string) {
   return new Date(s.includes("T") ? s : `${s}T00:00:00`);

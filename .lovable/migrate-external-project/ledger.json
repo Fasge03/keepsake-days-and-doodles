@@ -1,0 +1,100 @@
+[
+  {
+    "capability": "code",
+    "source": "latest ZIP",
+    "outcome": "Replace previous pages with latest source",
+    "status": "in_progress",
+    "next_action": "Import inspected source"
+  },
+  {
+    "capability": "schema",
+    "source": "app_state migration",
+    "outcome": "Private invited-only Cloud state",
+    "status": "pending",
+    "next_action": "Create invited-only access policies"
+  },
+  {
+    "capability": "records",
+    "source": "No record export",
+    "outcome": "Preserve browser cache; existing shared records not supplied",
+    "status": "pending",
+    "next_action": "Provide app_state JSON or CSV export if needed"
+  },
+  {
+    "capability": "auth identities",
+    "source": "No auth in source",
+    "outcome": "New sign-in for invited people",
+    "status": "in_progress",
+    "next_action": "Collect allowed email addresses"
+  },
+  {
+    "capability": "authorization",
+    "source": "Source allowed anonymous CRUD",
+    "outcome": "Replace with verified invited-email access",
+    "status": "in_progress",
+    "next_action": "Create private allowlist"
+  },
+  {
+    "capability": "uploaded file bytes",
+    "source": "ZIP public images",
+    "outcome": "Store latest bundled media as CDN pointers",
+    "status": "in_progress",
+    "next_action": "Upload media"
+  },
+  {
+    "capability": "external providers",
+    "source": "Leaflet, OpenStreetMap, Photon, Spotify",
+    "outcome": "Preserve existing map and Spotify integration",
+    "status": "in_progress",
+    "next_action": "Verify rendering and supported flows"
+  },
+  {
+    "capability": "public endpoints",
+    "source": "/api/maps/resolve",
+    "outcome": "Preserve map-link resolver with safe redirects",
+    "status": "in_progress",
+    "next_action": "Verify route and parsing"
+  },
+  {
+    "capability": "callbacks",
+    "source": "None detected",
+    "outcome": "No callbacks to migrate",
+    "status": "not_applicable",
+    "next_action": ""
+  },
+  {
+    "capability": "webhooks",
+    "source": "None detected",
+    "outcome": "No webhooks to migrate",
+    "status": "not_applicable",
+    "next_action": ""
+  },
+  {
+    "capability": "schedules",
+    "source": "None detected",
+    "outcome": "No schedules to migrate",
+    "status": "not_applicable",
+    "next_action": ""
+  },
+  {
+    "capability": "secrets",
+    "source": "Source public client configuration",
+    "outcome": "Use generated Cloud configuration",
+    "status": "verified",
+    "next_action": ""
+  },
+  {
+    "capability": "cutover",
+    "source": "Unpublished app",
+    "outcome": "Preview uses latest source; no old production cutover",
+    "status": "in_progress",
+    "next_action": "Replace files"
+  },
+  {
+    "capability": "verification",
+    "source": "Latest ZIP tests",
+    "outcome": "Run tests and desktop/mobile flows",
+    "status": "pending",
+    "next_action": "Verify imported app"
+  }
+]

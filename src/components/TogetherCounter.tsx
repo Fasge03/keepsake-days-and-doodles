@@ -1,3 +1,4 @@
+import { Button } from "./ui/button";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Settings, X } from "lucide-react";
@@ -27,9 +28,9 @@ function SinceForm({ initial, onSave, max }: { initial: string | null; onSave: (
         defaultValue={toLocalInput(initial)}
         className="rounded-lg border bg-background px-2 py-1.5 text-sm tabular-nums"
       />
-      <button type="submit" className="rounded-lg bg-primary py-1.5 text-sm font-medium text-primary-foreground">
+      <Button type="submit" className="rounded-lg bg-primary py-1.5 text-sm font-medium text-primary-foreground">
         Mentés
-      </button>
+      </Button>
     </form>
   );
 }
@@ -37,7 +38,7 @@ function SinceForm({ initial, onSave, max }: { initial: string | null; onSave: (
 export function TogetherCounter() {
   const [start, setStart, ready] = useStored<string | null>("together-since", null);
   const [now, setNow] = useState<Date | null>(null);
-  const [detailed, setDetailed] = useState(false);
+  const [detailed, setDetailed] = useState(true);
   const [settings, setSettings] = useState(false);
 
   useEffect(() => {
@@ -53,17 +54,17 @@ export function TogetherCounter() {
 
   return (
     <>
-      <div className="fixed left-4 top-32 z-40 md:left-6 md:top-6">
-        <WoodBox>
+      <div className="relative z-30 w-fit home-counter-card">
           {!t ? (
             <SinceForm initial={null} max={max} onSave={setStart} />
           ) : (
-            <button
+            <Button
+              variant="ghost"
               type="button"
               onClick={() => setDetailed((d) => !d)}
               aria-expanded={detailed}
               aria-label={detailed ? "Óra, perc és másodperc elrejtése" : "Óra, perc és másodperc mutatása"}
-              className="flex flex-col items-start px-4 py-2.5 text-left"
+              className="flex h-auto flex-col items-center px-6 py-4 text-center"
             >
               <span className="font-semibold tabular-nums tracking-tight text-foreground">
                 {t.years}yr {t.months}m {t.days}d
@@ -81,21 +82,20 @@ export function TogetherCounter() {
                 )}
               </AnimatePresence>
               <span className="font-hand text-2xl font-bold leading-none text-primary">Together</span>
-            </button>
+            </Button>
           )}
-        </WoodBox>
       </div>
 
       {t && (
-        <button
+        <Button
           type="button"
-          onClick={() => setSettings(true)}
+          variant="ghost" size="icon" onClick={() => setSettings(true)}
           aria-label="Beállítások"
           title="Beállítások"
           className="fixed bottom-4 right-4 z-40 rounded-full p-2 text-muted-foreground opacity-25 transition hover:bg-card/70 hover:opacity-100 focus-visible:opacity-100"
         >
           <Settings className="h-4 w-4" />
-        </button>
+        </Button>
       )}
 
       <AnimatePresence>
@@ -115,9 +115,9 @@ export function TogetherCounter() {
               className="w-full max-w-xs"
             >
               <WoodBox innerClassName="relative">
-                <button aria-label="Bezárás" onClick={() => setSettings(false)} className="absolute right-2 top-2 rounded-full p-1 text-muted-foreground hover:bg-secondary">
+                <Button aria-label="Bezárás" onClick={() => setSettings(false)} className="absolute right-2 top-2 rounded-full p-1 text-muted-foreground hover:bg-secondary">
                   <X className="h-4 w-4" />
-                </button>
+                </Button>
                 <SinceForm
                   initial={start}
                   max={max}

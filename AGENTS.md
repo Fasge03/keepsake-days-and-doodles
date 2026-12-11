@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Latest imported app
+- Treat the newest supplied archive as the source of truth, preserving generated Cloud integration and TanStack bootstrap when replacing app files.
+- Keep the imported Leaflet map browser-only and link map places to validated trip album IDs, preserving its existing map renderer.
+- Keep shared-memory synchronization closed until invited-only authentication is connected; the archive's anonymous write policies must never be applied to private memories.
+- Store uploaded media through asset pointers rather than duplicate binary files, keeping source delivery lightweight.

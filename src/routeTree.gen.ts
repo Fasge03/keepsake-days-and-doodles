@@ -14,6 +14,8 @@ import { Route as CalendarRouteImport } from './routes/calendar'
 import { Route as FavouritesRouteImport } from './routes/favourites'
 import { Route as NotesRouteImport } from './routes/notes'
 import { Route as TripsRouteImport } from './routes/trips'
+import { Route as WorldRouteImport } from './routes/world'
+import { Route as ApiMapsResolveRouteImport } from './routes/api.maps.resolve'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -40,6 +42,16 @@ const TripsRoute = TripsRouteImport.update({
   path: '/trips',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WorldRoute = WorldRouteImport.update({
+  id: '/world',
+  path: '/world',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMapsResolveRoute = ApiMapsResolveRouteImport.update({
+  id: '/api/maps/resolve',
+  path: '/api/maps/resolve',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -47,6 +59,8 @@ export interface FileRoutesByFullPath {
   '/favourites': typeof FavouritesRoute
   '/notes': typeof NotesRoute
   '/trips': typeof TripsRoute
+  '/world': typeof WorldRoute
+  '/api/maps/resolve': typeof ApiMapsResolveRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -54,6 +68,8 @@ export interface FileRoutesByTo {
   '/favourites': typeof FavouritesRoute
   '/notes': typeof NotesRoute
   '/trips': typeof TripsRoute
+  '/world': typeof WorldRoute
+  '/api/maps/resolve': typeof ApiMapsResolveRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -62,13 +78,37 @@ export interface FileRoutesById {
   '/favourites': typeof FavouritesRoute
   '/notes': typeof NotesRoute
   '/trips': typeof TripsRoute
+  '/world': typeof WorldRoute
+  '/api/maps/resolve': typeof ApiMapsResolveRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/calendar' | '/favourites' | '/notes' | '/trips'
+  fullPaths:
+    | '/'
+    | '/calendar'
+    | '/favourites'
+    | '/notes'
+    | '/trips'
+    | '/world'
+    | '/api/maps/resolve'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/calendar' | '/favourites' | '/notes' | '/trips'
-  id: '__root__' | '/' | '/calendar' | '/favourites' | '/notes' | '/trips'
+  to:
+    | '/'
+    | '/calendar'
+    | '/favourites'
+    | '/notes'
+    | '/trips'
+    | '/world'
+    | '/api/maps/resolve'
+  id:
+    | '__root__'
+    | '/'
+    | '/calendar'
+    | '/favourites'
+    | '/notes'
+    | '/trips'
+    | '/world'
+    | '/api/maps/resolve'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -77,6 +117,8 @@ export interface RootRouteChildren {
   FavouritesRoute: typeof FavouritesRoute
   NotesRoute: typeof NotesRoute
   TripsRoute: typeof TripsRoute
+  WorldRoute: typeof WorldRoute
+  ApiMapsResolveRoute: typeof ApiMapsResolveRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -116,6 +158,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TripsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/world': {
+      id: '/world'
+      path: '/world'
+      fullPath: '/world'
+      preLoaderRoute: typeof WorldRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/maps/resolve': {
+      id: '/api/maps/resolve'
+      path: '/api/maps/resolve'
+      fullPath: '/api/maps/resolve'
+      preLoaderRoute: typeof ApiMapsResolveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -125,6 +181,8 @@ const rootRouteChildren: RootRouteChildren = {
   FavouritesRoute: FavouritesRoute,
   NotesRoute: NotesRoute,
   TripsRoute: TripsRoute,
+  WorldRoute: WorldRoute,
+  ApiMapsResolveRoute: ApiMapsResolveRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
